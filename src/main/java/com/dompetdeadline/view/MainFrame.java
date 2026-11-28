@@ -51,15 +51,15 @@ public class MainFrame extends JFrame {
 
         setJMenuBar(buatMenuBar());
 
-        // Sidebar Kiri
+        // Sidebar Kiri (garis pemisah netral abu-abu halus agar cocok di semua tema)
         JPanel sidebar = new JPanel(new BorderLayout(0, 12));
         sidebar.setPreferredSize(new Dimension(235, 0));
         sidebar.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(236, 72, 153, 55)),
+            BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(128, 128, 128, 50)),
             BorderFactory.createEmptyBorder(20, 14, 20, 14)
         ));
 
-        // Judul Aplikasi di Sidebar (tanpa embel-embel -)
+        // Judul Aplikasi di Sidebar
         JPanel brandPanel = new JPanel(new GridLayout(2, 1, 0, 2));
         brandPanel.setOpaque(false);
         brandPanel.setBorder(BorderFactory.createEmptyBorder(0, 6, 12, 6));
@@ -88,7 +88,7 @@ public class MainFrame extends JFrame {
         navList.add(btnNavTugas);
         sidebar.add(navList, BorderLayout.CENTER);
 
-        // Bagian Bawah Sidebar: Maskot Anime + Pilihan 3 Tema
+        // Bagian Bawah Sidebar: Maskot + Pilihan 4 Tema
         JPanel bottomSidebar = new JPanel(new BorderLayout(0, 10));
         bottomSidebar.setOpaque(false);
 
@@ -201,6 +201,7 @@ public class MainFrame extends JFrame {
         try {
             Main.applyTheme(kodeTema, true);
             SwingUtilities.updateComponentTreeUI(this);
+            refreshAll();
             repaint();
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Gagal mengganti tema: " + ex.getMessage());

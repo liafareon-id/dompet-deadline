@@ -22,18 +22,23 @@ public class RoundedCardPanel extends JPanel {
         Color cardBg;
         Color borderColor;
 
-        if ("DARK".equals(theme)) {
-            cardBg = new Color(36, 38, 50);
-            borderColor = new Color(65, 68, 86);
-        } else if ("GIRLY".equals(theme)) {
-            cardBg = Color.WHITE;
-            borderColor = new Color(249, 168, 212);
-        } else if ("BOYS".equals(theme)) {
-            cardBg = Color.WHITE;
-            borderColor = new Color(147, 197, 253);
-        } else {
-            cardBg = Color.WHITE;
-            borderColor = new Color(226, 232, 240);
+        switch (theme) {
+            case "DARK" -> {
+                cardBg = new Color(38, 41, 50);
+                borderColor = new Color(72, 76, 92);
+            }
+            case "GIRLY" -> {
+                cardBg = Color.WHITE;
+                borderColor = new Color(249, 168, 212);
+            }
+            case "BOYS" -> {
+                cardBg = Color.WHITE;
+                borderColor = new Color(147, 197, 253);
+            }
+            default -> {
+                cardBg = Color.WHITE;
+                borderColor = new Color(216, 222, 232);
+            }
         }
 
         g2.setColor(cardBg);

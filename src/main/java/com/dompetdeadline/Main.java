@@ -7,7 +7,7 @@ import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
 
 import javax.swing.*;
-import java.awt.*;
+import javax.swing.plaf.ColorUIResource;
 import java.util.prefs.Preferences;
 
 public class Main {
@@ -15,16 +15,25 @@ public class Main {
 
     private static final String[] CUSTOM_KEYS = {
         "Panel.background", "Viewport.background", "ScrollPane.background",
+        "OptionPane.background", "OptionPane.messageForeground",
         "Label.foreground", "Label.disabledForeground",
-        "MenuBar.background", "Menu.foreground",
+        "MenuBar.background", "Menu.background", "Menu.foreground",
+        "MenuItem.background", "MenuItem.foreground", "PopupMenu.background",
         "Button.background", "Button.foreground",
         "Button.default.background", "Button.default.foreground",
-        "Component.focusColor",
+        "Button.hoverBackground", "Button.focusedBorderColor",
+        "Component.focusColor", "Component.borderColor",
+        "TextField.background", "TextField.foreground", "TextField.caretForeground",
+        "TextField.placeholderForeground",
+        "ComboBox.background", "ComboBox.foreground",
+        "ComboBox.buttonBackground", "ComboBox.buttonArrowColor",
+        "ComboBox.selectionBackground", "ComboBox.selectionForeground",
+        "List.background", "List.foreground",
+        "List.selectionBackground", "List.selectionForeground",
         "Table.background", "Table.foreground",
         "Table.selectionBackground", "Table.selectionForeground",
         "TableHeader.background", "TableHeader.foreground",
-        "TextField.background", "TextField.foreground",
-        "ComboBox.background", "ComboBox.foreground"
+        "TitlePane.background", "TitlePane.foreground"
     };
 
     public static void main(String[] args) {
@@ -43,13 +52,17 @@ public class Main {
         });
     }
 
+    private static ColorUIResource c(int r, int g, int b) {
+        return new ColorUIResource(r, g, b);
+    }
+
     public static void applyTheme(String theme, boolean updateUI) throws UnsupportedLookAndFeelException {
-        // 1. Reset semua warna kustom agar tidak terbawa ke tema lain
+        // 1. Bersihkan seluruh warna kustom sebelumnya agar tidak campur
         for (String key : CUSTOM_KEYS) {
             UIManager.put(key, null);
         }
 
-        // 2. Pasang base Look & Feel
+        // 2. Pasang Look & Feel dasar
         if ("DARK".equals(theme)) {
             UIManager.setLookAndFeel(new FlatDarkLaf());
         } else {
@@ -60,86 +73,54 @@ public class Main {
         UIManager.put("Component.arc", 12);
         UIManager.put("TextComponent.arc", 12);
 
-        // 3. Terapkan palet warna masing-masing tema
+        ColorUIResource white = c(255, 255, 255);
+
+        // 3. Terapkan palet murni per tema
         switch (theme) {
-            case "DARK" -> {
-                Color bgDark = new Color(24, 25, 34);
-                Color surfaceDark = new Color(36, 38, 50);
-                Color textBright = new Color(245, 247, 255);
-                Color textMuted = new Color(185, 194, 214);
-                Color accentIndigo = new Color(99, 102, 241);
-
-                UIManager.put("Panel.background", bgDark);
-                UIManager.put("Viewport.background", surfaceDark);
-                UIManager.put("ScrollPane.background", bgDark);
-                UIManager.put("Label.foreground", textBright);
-                UIManager.put("Label.disabledForeground", textMuted);
-                UIManager.put("MenuBar.background", surfaceDark);
-                UIManager.put("Menu.foreground", textBright);
-                UIManager.put("Button.background", surfaceDark);
-                UIManager.put("Button.foreground", textBright);
-                UIManager.put("Button.default.background", accentIndigo);
-                UIManager.put("Button.default.foreground", Color.WHITE);
-                UIManager.put("Table.background", surfaceDark);
-                UIManager.put("Table.foreground", textBright);
-                UIManager.put("Table.selectionBackground", new Color(67, 70, 110));
-                UIManager.put("Table.selectionForeground", Color.WHITE);
-                UIManager.put("TableHeader.background", bgDark);
-                UIManager.put("TableHeader.foreground", textBright);
-                UIManager.put("TextField.background", surfaceDark);
-                UIManager.put("TextField.foreground", textBright);
-                UIManager.put("ComboBox.background", surfaceDark);
-                UIManager.put("ComboBox.foreground", textBright);
-            }
             case "GIRLY" -> {
-                Color bgPink = new Color(255, 236, 245);
-                Color softPink = new Color(255, 218, 236);
-                Color accentPink = new Color(236, 72, 153);
-                Color deepPlum = new Color(74, 25, 52);
+                // Pink pastel + Putih bersih (tanpa warna gelap)
+                ColorUIResource bgPink = c(255, 236, 245);
+                ColorUIResource softPink = c(255, 220, 238);
+                ColorUIResource accentPink = c(236, 72, 153);
+                ColorUIResource borderPink = c(249, 168, 212);
+                ColorUIResource textPlum = c(74, 25, 52);
+                ColorUIResource textMuted = c(140, 75, 110);
 
-                UIManager.put("Panel.background", bgPink);
-                UIManager.put("Viewport.background", Color.WHITE);
-                UIManager.put("ScrollPane.background", bgPink);
-                UIManager.put("Label.foreground", deepPlum);
-                UIManager.put("MenuBar.background", softPink);
-                UIManager.put("Menu.foreground", deepPlum);
-                UIManager.put("Button.background", Color.WHITE);
-                UIManager.put("Button.foreground", deepPlum);
-                UIManager.put("Button.default.background", accentPink);
-                UIManager.put("Button.default.foreground", Color.WHITE);
-                UIManager.put("Component.focusColor", new Color(244, 114, 182));
-                UIManager.put("Table.selectionBackground", new Color(251, 207, 232));
-                UIManager.put("Table.selectionForeground", deepPlum);
-                UIManager.put("TableHeader.background", softPink);
-                UIManager.put("TableHeader.foreground", deepPlum);
+                terapkanPalet(bgPink, white, softPink, accentPink, borderPink, textPlum, textMuted, white);
             }
             case "BOYS" -> {
-                Color bgBlue = new Color(232, 244, 255);
-                Color softBlue = new Color(210, 233, 255);
-                Color accentBlue = new Color(59, 130, 246);
-                Color deepNavy = new Color(23, 47, 84);
+                // Biru pastel terang + Putih bersih (tanpa pink & tanpa gelap)
+                ColorUIResource bgBlue = c(232, 244, 255);
+                ColorUIResource softBlue = c(210, 233, 255);
+                ColorUIResource accentBlue = c(59, 130, 246);
+                ColorUIResource borderBlue = c(147, 197, 253);
+                ColorUIResource textNavy = c(23, 47, 84);
+                ColorUIResource textMuted = c(75, 108, 148);
 
-                UIManager.put("Panel.background", bgBlue);
-                UIManager.put("Viewport.background", Color.WHITE);
-                UIManager.put("ScrollPane.background", bgBlue);
-                UIManager.put("Label.foreground", deepNavy);
-                UIManager.put("MenuBar.background", softBlue);
-                UIManager.put("Menu.foreground", deepNavy);
-                UIManager.put("Button.background", Color.WHITE);
-                UIManager.put("Button.foreground", deepNavy);
-                UIManager.put("Button.default.background", accentBlue);
-                UIManager.put("Button.default.foreground", Color.WHITE);
-                UIManager.put("Component.focusColor", new Color(96, 165, 250));
-                UIManager.put("Table.selectionBackground", new Color(191, 219, 254));
-                UIManager.put("Table.selectionForeground", deepNavy);
-                UIManager.put("TableHeader.background", softBlue);
-                UIManager.put("TableHeader.foreground", deepNavy);
+                terapkanPalet(bgBlue, white, softBlue, accentBlue, borderBlue, textNavy, textMuted, white);
             }
-            default -> { // LIGHT (Putih bersih)
-                UIManager.put("Panel.background", new Color(248, 250, 252));
-                UIManager.put("Viewport.background", Color.WHITE);
-                UIManager.put("Button.default.background", new Color(37, 99, 235));
-                UIManager.put("Button.default.foreground", Color.WHITE);
+            case "DARK" -> {
+                // Hitam & Abu-abu gelap + Teks putih terang (tanpa pink)
+                ColorUIResource bgDark = c(24, 26, 32);
+                ColorUIResource surfaceGray = c(38, 41, 50);
+                ColorUIResource hoverGray = c(55, 59, 72);
+                ColorUIResource accentGray = c(90, 98, 118);
+                ColorUIResource borderGray = c(72, 76, 92);
+                ColorUIResource textBright = c(242, 244, 248);
+                ColorUIResource textMuted = c(175, 182, 198);
+
+                terapkanPalet(bgDark, surfaceGray, hoverGray, accentGray, borderGray, textBright, textMuted, white);
+            }
+            default -> {
+                // LIGHT: Putih & Abu-abu sangat terang (tanpa pink & tanpa gelap)
+                ColorUIResource bgLight = c(244, 246, 250);
+                ColorUIResource softGray = c(230, 235, 242);
+                ColorUIResource accentBlue = c(37, 99, 235);
+                ColorUIResource borderGray = c(203, 213, 225);
+                ColorUIResource textDark = c(30, 41, 59);
+                ColorUIResource textMuted = c(100, 116, 139);
+
+                terapkanPalet(bgLight, white, softGray, accentBlue, borderGray, textDark, textMuted, white);
             }
         }
 
@@ -147,5 +128,61 @@ public class Main {
         if (updateUI) {
             FlatLaf.updateUI();
         }
+    }
+
+    private static void terapkanPalet(ColorUIResource bg, ColorUIResource surface, ColorUIResource soft,
+                                      ColorUIResource accent, ColorUIResource border,
+                                      ColorUIResource text, ColorUIResource textMuted,
+                                      ColorUIResource accentText) {
+        UIManager.put("Panel.background", bg);
+        UIManager.put("ScrollPane.background", bg);
+        UIManager.put("OptionPane.background", bg);
+        UIManager.put("OptionPane.messageForeground", text);
+
+        UIManager.put("Viewport.background", surface);
+        UIManager.put("Label.foreground", text);
+        UIManager.put("Label.disabledForeground", textMuted);
+
+        UIManager.put("TitlePane.background", soft);
+        UIManager.put("TitlePane.foreground", text);
+        UIManager.put("MenuBar.background", soft);
+        UIManager.put("Menu.background", soft);
+        UIManager.put("Menu.foreground", text);
+        UIManager.put("MenuItem.background", surface);
+        UIManager.put("MenuItem.foreground", text);
+        UIManager.put("PopupMenu.background", surface);
+
+        UIManager.put("Button.background", surface);
+        UIManager.put("Button.foreground", text);
+        UIManager.put("Button.hoverBackground", soft);
+        UIManager.put("Button.default.background", accent);
+        UIManager.put("Button.default.foreground", accentText);
+
+        UIManager.put("Component.borderColor", border);
+        UIManager.put("Component.focusColor", accent);
+
+        UIManager.put("TextField.background", surface);
+        UIManager.put("TextField.foreground", text);
+        UIManager.put("TextField.caretForeground", text);
+        UIManager.put("TextField.placeholderForeground", textMuted);
+
+        UIManager.put("ComboBox.background", surface);
+        UIManager.put("ComboBox.foreground", text);
+        UIManager.put("ComboBox.buttonBackground", surface);
+        UIManager.put("ComboBox.buttonArrowColor", text);
+        UIManager.put("ComboBox.selectionBackground", soft);
+        UIManager.put("ComboBox.selectionForeground", text);
+
+        UIManager.put("List.background", surface);
+        UIManager.put("List.foreground", text);
+        UIManager.put("List.selectionBackground", soft);
+        UIManager.put("List.selectionForeground", text);
+
+        UIManager.put("Table.background", surface);
+        UIManager.put("Table.foreground", text);
+        UIManager.put("Table.selectionBackground", soft);
+        UIManager.put("Table.selectionForeground", text);
+        UIManager.put("TableHeader.background", soft);
+        UIManager.put("TableHeader.foreground", text);
     }
 }
