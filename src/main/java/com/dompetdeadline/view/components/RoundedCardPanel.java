@@ -1,5 +1,6 @@
 package com.dompetdeadline.view.components;
 
+import com.dompetdeadline.Main;
 import javax.swing.*;
 import java.awt.*;
 
@@ -17,10 +18,20 @@ public class RoundedCardPanel extends JPanel {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        Color bg = UIManager.getColor("Panel.background");
-        boolean isDark = (bg.getRed() + bg.getGreen() + bg.getBlue()) / 3 < 128;
-        Color cardBg = isDark ? new Color(43, 45, 58) : Color.WHITE;
-        Color borderColor = isDark ? new Color(65, 68, 86) : new Color(226, 232, 240);
+        String theme = Main.PREFS.get("app_theme", "GIRLY");
+        Color cardBg;
+        Color borderColor;
+
+        if ("DARK".equals(theme)) {
+            cardBg = new Color(43, 45, 58);
+            borderColor = new Color(65, 68, 86);
+        } else if ("GIRLY".equals(theme)) {
+            cardBg = new Color(255, 255, 255);
+            borderColor = new Color(249, 168, 212);
+        } else {
+            cardBg = Color.WHITE;
+            borderColor = new Color(226, 232, 240);
+        }
 
         g2.setColor(cardBg);
         g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, radius, radius);

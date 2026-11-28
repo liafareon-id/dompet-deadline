@@ -7,12 +7,10 @@ import com.dompetdeadline.repository.TugasRepository;
 import com.dompetdeadline.service.CsvService;
 import com.dompetdeadline.service.DashboardService;
 import com.dompetdeadline.service.DeadlineReminderService;
-import com.formdev.flatlaf.FlatDarkLaf;
-import com.formdev.flatlaf.FlatLaf;
-import com.formdev.flatlaf.FlatLightLaf;
 
 import javax.swing.*;
 import java.awt.*;
+import java.net.URL;
 
 public class MainFrame extends JFrame {
     private final CardLayout cardLayout = new CardLayout();
@@ -25,10 +23,10 @@ public class MainFrame extends JFrame {
     private final JButton btnNavDashboard;
     private final JButton btnNavTransaksi;
     private final JButton btnNavTugas;
-    private final JToggleButton btnToggleTema;
+    private final JComboBox<String> cbTema;
 
     public MainFrame() {
-        super("Dompet Deadline — Keuangan & Tenggat Mahasiswa");
+        super("Dompet Digital Mahasiswa");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(1020, 660));
         setSize(1160, 720);
@@ -51,29 +49,27 @@ public class MainFrame extends JFrame {
         contentPanel.add(transaksiPanel, "TRANSAKSI");
         contentPanel.add(tugasPanel, "TUGAS");
 
-        // Menu Bar
         setJMenuBar(buatMenuBar());
 
-        // Sidebar Kiri Modern
-        JPanel sidebar = new JPanel(new BorderLayout());
-        sidebar.setPreferredSize(new Dimension(225, 0));
+        // Sidebar Kiri
+        JPanel sidebar = new JPanel(new BorderLayout(0, 12));
+        sidebar.setPreferredSize(new Dimension(235, 0));
         sidebar.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(128, 128, 128, 45)),
+            BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(236, 72, 153, 55)),
             BorderFactory.createEmptyBorder(20, 14, 20, 14)
         ));
 
-        // Logo / Judul Aplikasi di Sidebar
+        // Judul Aplikasi di Sidebar (tanpa embel-embel -)
         JPanel brandPanel = new JPanel(new GridLayout(2, 1, 0, 2));
         brandPanel.setOpaque(false);
-        brandPanel.setBorder(BorderFactory.createEmptyBorder(0, 6, 22, 6));
+        brandPanel.setBorder(BorderFactory.createEmptyBorder(0, 6, 12, 6));
 
-        JLabel lblBrand = new JLabel("Dompet Deadline");
-        lblBrand.setFont(lblBrand.getFont().deriveFont(Font.BOLD, 18f));
-        JLabel lblTag = new JLabel("Campus Finance & Tasks");
-        lblTag.setFont(lblTag.getFont().deriveFont(Font.PLAIN, 11.5f));
-        lblTag.setForeground(UIManager.getColor("Label.disabledForeground"));
+        JLabel lblBrand = new JLabel("✿ Dompet Digital");
+        lblBrand.setFont(lblBrand.getFont().deriveFont(Font.BOLD, 17f));
+        JLabel lblSub = new JLabel("Mahasiswa (｡•̀ᴗ-)✧");
+        lblSub.setFont(lblSub.getFont().deriveFont(Font.PLAIN, 12.5f));
         brandPanel.add(lblBrand);
-        brandPanel.add(lblTag);
+        brandPanel.add(lblSub);
         sidebar.add(brandPanel, BorderLayout.NORTH);
 
         // Tombol Navigasi
@@ -81,9 +77,9 @@ public class MainFrame extends JFrame {
         navList.setLayout(new BoxLayout(navList, BoxLayout.Y_AXIS));
         navList.setOpaque(false);
 
-        btnNavDashboard = buatTombolNav("Dashboard", "DASHBOARD");
-        btnNavTransaksi = buatTombolNav("Transaksi", "TRANSAKSI");
-        btnNavTugas = buatTombolNav("Tugas Kuliah", "TUGAS");
+        btnNavDashboard = buatTombolNav("★  Dashboard", "DASHBOARD");
+        btnNavTransaksi = buatTombolNav("♡  Transaksi", "TRANSAKSI");
+        btnNavTugas = buatTombolNav("✿  Tugas Kuliah", "TUGAS");
 
         navList.add(btnNavDashboard);
         navList.add(Box.createVerticalStrut(8));
@@ -92,23 +88,65 @@ public class MainFrame extends JFrame {
         navList.add(btnNavTugas);
         sidebar.add(navList, BorderLayout.CENTER);
 
-        // Toggle Tema Gelap / Terang di bawah Sidebar
-        boolean isDark = Main.PREFS.getBoolean("dark_mode", true);
-        btnToggleTema = new JToggleButton(isDark ? "Mode: Gelap" : "Mode: Terang", isDark);
-        btnToggleTema.setFocusPainted(false);
-        btnToggleTema.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btnToggleTema.addActionListener(e -> gantiTema(btnToggleTema.isSelected()));
-        sidebar.add(btnToggleTema, BorderLayout.SOUTH);
+        // Bagian Bawah Sidebar: Maskot Anime + Pilihan 3 Tema
+        JPanel bottomSidebar = new JPanel(new BorderLayout(0, 10));
+        bottomSidebar.setOpaque(false);
+
+        JLabel lblMascot = buatLabelMaskot();
+        if (lblMascot != null) {
+            bottomSidebar.add(lblMascot, BorderLayout.CENTER);
+        }
+
+        JPanel themeBox = new JPanel(new BorderLayout(0, 4));
+        themeBox.setOpaque(false);
+        JLabel lblTema = new JLabel("Tema Tampilan:");
+        lblTema.setFont(lblTema.getFont().deriveFont(Font.PLAIN, 11.5f));
+
+        cbTema = new JComboBox<>(new String[]{"✿ Girly", "☀ Terang", "☾ Gelap"});
+        String saved = Main.PREFS.get("app_theme", "GIRLY");
+        cbTema.setSelectedIndex(switch (saved) {
+            case "LIGHT" -> 1;
+            case "DARK" -> 2;
+            default -> 0;
+        });
+        cbTema.addActionListener(e -> {
+            String kodeTema = switch (cbTema.getSelectedIndex()) {
+                case 1 -> "LIGHT";
+                case 2 -> "DARK";
+                default -> "GIRLY";
+            };
+            gantiTema(kodeTema);
+        });
+
+        themeBox.add(lblTema, BorderLayout.NORTH);
+        themeBox.add(cbTema, BorderLayout.CENTER);
+        bottomSidebar.add(themeBox, BorderLayout.SOUTH);
+
+        sidebar.add(bottomSidebar, BorderLayout.SOUTH);
 
         add(sidebar, BorderLayout.WEST);
         add(contentPanel, BorderLayout.CENTER);
 
-        // Mulai pengingat tenggat 24 jam (SystemTray / Dialog)
+        // Pengingat tenggat 24 jam
         new DeadlineReminderService(tugasRepo, dashboardService).start();
 
-        // Tampilkan Dashboard & muat data awal
         pilihHalaman("DASHBOARD");
         refreshAll();
+    }
+
+    private JLabel buatLabelMaskot() {
+        URL imgUrl = getClass().getResource("/images/mascot.png");
+        if (imgUrl == null) {
+            JLabel fallback = new JLabel("<html><center>✧ Semangat nugas!<br>Jangan boros ya ♡</center></html>", SwingConstants.CENTER);
+            fallback.setFont(fallback.getFont().deriveFont(Font.ITALIC, 11.5f));
+            fallback.setBorder(BorderFactory.createEmptyBorder(8, 4, 8, 4));
+            return fallback;
+        }
+        ImageIcon raw = new ImageIcon(imgUrl);
+        Image scaled = raw.getImage().getScaledInstance(145, 145, Image.SCALE_SMOOTH);
+        JLabel lbl = new JLabel(new ImageIcon(scaled), SwingConstants.CENTER);
+        lbl.setToolTipText("Semangat nugasnya! (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧");
+        return lbl;
     }
 
     private JMenuBar buatMenuBar() {
@@ -127,9 +165,9 @@ public class MainFrame extends JFrame {
         menuFile.add(itemKeluar);
 
         JMenu menuBantuan = new JMenu("Bantuan");
-        JMenuItem itemTentang = new JMenuItem("Tentang Dompet Deadline");
+        JMenuItem itemTentang = new JMenuItem("Tentang Aplikasi");
         itemTentang.addActionListener(e -> JOptionPane.showMessageDialog(this,
-            "Dompet Deadline v1.0.0\nAplikasi Keuangan & Tenggat Tugas Mahasiswa\nDibangun dengan Java Swing, SQLite JDBC, dan FlatLaf.",
+            "Dompet Digital Mahasiswa v1.0 ✿\nPencatat keuangan harian dan tenggat tugas kuliah.",
             "Tentang Aplikasi", JOptionPane.INFORMATION_MESSAGE));
         menuBantuan.add(itemTentang);
 
@@ -142,7 +180,7 @@ public class MainFrame extends JFrame {
         JButton btn = new JButton(teks);
         btn.setHorizontalAlignment(SwingConstants.LEFT);
         btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-        btn.setPreferredSize(new Dimension(190, 40));
+        btn.setPreferredSize(new Dimension(195, 40));
         btn.setFocusPainted(false);
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.setFont(btn.getFont().deriveFont(Font.BOLD, 13.5f));
@@ -157,12 +195,10 @@ public class MainFrame extends JFrame {
         btnNavTugas.putClientProperty("JButton.buttonType", "TUGAS".equals(cardName) ? "default" : null);
     }
 
-    private void gantiTema(boolean dark) {
+    private void gantiTema(String kodeTema) {
         try {
-            UIManager.setLookAndFeel(dark ? new FlatDarkLaf() : new FlatLightLaf());
-            FlatLaf.updateUI();
-            Main.PREFS.putBoolean("dark_mode", dark);
-            btnToggleTema.setText(dark ? "Mode: Gelap" : "Mode: Terang");
+            Main.applyTheme(kodeTema, true);
+            SwingUtilities.updateComponentTreeUI(this);
             repaint();
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Gagal mengganti tema: " + ex.getMessage());
