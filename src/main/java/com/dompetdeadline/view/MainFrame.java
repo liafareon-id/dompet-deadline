@@ -102,17 +102,19 @@ public class MainFrame extends JFrame {
         JLabel lblTema = new JLabel("Tema Tampilan:");
         lblTema.setFont(lblTema.getFont().deriveFont(Font.PLAIN, 11.5f));
 
-        cbTema = new JComboBox<>(new String[]{"✿ Girly", "☀ Terang", "☾ Gelap"});
+        cbTema = new JComboBox<>(new String[]{"✿ Girly", "★ Boys", "☀ Terang", "☾ Gelap"});
         String saved = Main.PREFS.get("app_theme", "GIRLY");
         cbTema.setSelectedIndex(switch (saved) {
-            case "LIGHT" -> 1;
-            case "DARK" -> 2;
+            case "BOYS" -> 1;
+            case "LIGHT" -> 2;
+            case "DARK" -> 3;
             default -> 0;
         });
         cbTema.addActionListener(e -> {
             String kodeTema = switch (cbTema.getSelectedIndex()) {
-                case 1 -> "LIGHT";
-                case 2 -> "DARK";
+                case 1 -> "BOYS";
+                case 2 -> "LIGHT";
+                case 3 -> "DARK";
                 default -> "GIRLY";
             };
             gantiTema(kodeTema);
