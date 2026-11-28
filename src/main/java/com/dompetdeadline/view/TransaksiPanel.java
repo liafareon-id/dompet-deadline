@@ -64,13 +64,13 @@ public class TransaksiPanel extends JPanel {
         JPanel actionBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         actionBar.setOpaque(false);
 
-        JButton btnKategori = new JButton("+ Kategori");
+        JButton btnKategori = new JButton("Kelola Kategori");
         JButton btnImpor = new JButton("Impor CSV");
         JButton btnEkspor = new JButton("Ekspor CSV");
         JButton btnTambah = new JButton("+ Tambah Transaksi");
         btnTambah.putClientProperty("JButton.buttonType", "default");
 
-        btnKategori.addActionListener(e -> bukaDialogTambahKategori());
+        btnKategori.addActionListener(e -> bukaDialogKelolaKategori());
         btnImpor.addActionListener(e -> imporCsv());
         btnEkspor.addActionListener(e -> eksporCsv());
         btnTambah.addActionListener(e -> bukaDialogTransaksi(null));
@@ -379,33 +379,71 @@ public class TransaksiPanel extends JPanel {
         dialog.setVisible(true);
     }
 
-    private void bukaDialogTambahKategori() {
-        JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Tambah Kategori Baru", Dialog.ModalityType.APPLICATION_MODAL);
+    private void bukaDialogKelolaKategori() {
+        JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Kelola Kategori", Dialog.ModalityType.APPLICATION_MODAL);
         dialog.setLayout(new BorderLayout(0, 12));
+        dialog.setSize(560, 440);
 
-        JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createEmptyBorder(16, 20, 8, 20));
+        String[] cols = {"ID", "Nama Kategori", "Jenis", "Anggaran Bulanan"};
+        DefaultTableModel katModel = new DefaultTableModel(cols, 0) {
+            @Override
+            public boolean isCellEditable(int r, int c) { return false; }
+        };
+
+        JTable tblKat = new JTable(katModel);
+        tblKat.setRowHeight(28);
+        tblKat.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tblKat.getColumnModel().getColumn(0).setMaxWidth(50);
+
+        Runnable muatTabelKategori = () -> {
+            new SwingWorker<List<Kategori>, Void>() {
+                @Override
+                protected List<Kategori> doInBackground() throws Exception {
+                    return kategoriRepo.findAll();
+                }
+                @Override
+                protected void done() {
+                    try {
+                        daftarKategori = get();
+                        katModel.setRowCount(0);
+                        for (Kategori k : daftarKategori) {
+                            katModel.addRow(new Object[]{
+                                k.getId(),
+                                k.getNama(),
+                                k.getJenis(),
+                                k.getAnggaranBulanan() == 0 ? "Bebas" : formatRupiah(k.getAnggaranBulanan())
+                            });
+                        }
+                    } catch (Exception ex) {
+                        JOptionPane.showMessageDialog(dialog, "Gagal memuat kategori: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                    }
+                }
+            }.execute();
+        };
+
+        // Form Tambah Kategori di bagian atas
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        formPanel.setBorder(BorderFactory.createEmptyBorder(14, 16, 4, 16));
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 6, 6, 6);
+        gbc.insets = new Insets(4, 4, 4, 4);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        JTextField txtNama = new JTextField(16);
+        JTextField txtNama = new JTextField(14);
         JComboBox<String> cbJenis = new JComboBox<>(new String[]{"PENGELUARAN", "PEMASUKAN"});
-        JTextField txtAnggaran = new JTextField("0", 16);
+        JTextField txtAnggaran = new JTextField("0", 10);
+        JButton btnTambah = new JButton("Tambah");
+        btnTambah.putClientProperty("JButton.buttonType", "default");
 
-        gbc.gridx = 0; gbc.gridy = 0; form.add(new JLabel("Nama Kategori:"), gbc);
-        gbc.gridx = 1; form.add(txtNama, gbc);
-        gbc.gridx = 0; gbc.gridy = 1; form.add(new JLabel("Jenis:"), gbc);
-        gbc.gridx = 1; form.add(cbJenis, gbc);
-        gbc.gridx = 0; gbc.gridy = 2; form.add(new JLabel("Anggaran Bulanan (Rp, 0 = bebas):"), gbc);
-        gbc.gridx = 1; form.add(txtAnggaran, gbc);
+        gbc.gridx = 0; gbc.gridy = 0; formPanel.add(new JLabel("Nama:"), gbc);
+        gbc.gridx = 1; gbc.weightx = 1.0; formPanel.add(txtNama, gbc);
+        gbc.gridx = 2; gbc.weightx = 0.0; formPanel.add(new JLabel("Jenis:"), gbc);
+        gbc.gridx = 3; formPanel.add(cbJenis, gbc);
 
-        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 12));
-        JButton btnBatal = new JButton("Batal");
-        JButton btnSimpan = new JButton("Simpan");
-        btnBatal.addActionListener(e -> dialog.dispose());
+        gbc.gridx = 0; gbc.gridy = 1; formPanel.add(new JLabel("Anggaran (Rp):"), gbc);
+        gbc.gridx = 1; gbc.weightx = 1.0; formPanel.add(txtAnggaran, gbc);
+        gbc.gridx = 2; gbc.gridwidth = 2; gbc.weightx = 0.0; formPanel.add(btnTambah, gbc);
 
-        btnSimpan.addActionListener(e -> {
+        btnTambah.addActionListener(e -> {
             String nama = txtNama.getText().trim();
             if (nama.isEmpty()) {
                 JOptionPane.showMessageDialog(dialog, "Nama kategori tidak boleh kosong.", "Validasi", JOptionPane.WARNING_MESSAGE);
@@ -431,22 +469,73 @@ public class TransaksiPanel extends JPanel {
                 protected void done() {
                     try {
                         get();
-                        dialog.dispose();
+                        txtNama.setText("");
+                        txtAnggaran.setText("0");
+                        muatTabelKategori.run();
                         onDataChanged.run();
-                        JOptionPane.showMessageDialog(TransaksiPanel.this, "Kategori \"" + nama + "\" berhasil ditambahkan.");
                     } catch (Exception ex) {
-                        JOptionPane.showMessageDialog(dialog, "Gagal menambah kategori (pastikan nama belum dipakai): " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                        JOptionPane.showMessageDialog(dialog, "Gagal menambah kategori (pastikan nama belum dipakai).", "Error", JOptionPane.ERROR_MESSAGE);
                     }
                 }
             }.execute();
         });
 
-        btnPanel.add(btnBatal);
-        btnPanel.add(btnSimpan);
-        dialog.add(form, BorderLayout.CENTER);
-        dialog.add(btnPanel, BorderLayout.SOUTH);
-        dialog.getRootPane().setDefaultButton(btnSimpan);
-        dialog.pack();
+        // Tabel daftar kategori di tengah
+        JPanel tableWrap = new JPanel(new BorderLayout());
+        tableWrap.setBorder(BorderFactory.createEmptyBorder(4, 16, 4, 16));
+        tableWrap.add(new JScrollPane(tblKat), BorderLayout.CENTER);
+
+        // Tombol Hapus & Tutup di bawah
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 12));
+        JButton btnHapus = new JButton("Hapus Kategori Terpilih");
+        JButton btnTutup = new JButton("Tutup");
+
+        btnTutup.addActionListener(e -> dialog.dispose());
+        btnHapus.addActionListener(e -> {
+            int row = tblKat.getSelectedRow();
+            if (row < 0) {
+                JOptionPane.showMessageDialog(dialog, "Pilih kategori yang ingin dihapus terlebih dahulu.", "Info", JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+            int id = (Integer) katModel.getValueAt(row, 0);
+            String nama = String.valueOf(katModel.getValueAt(row, 1));
+
+            int konfirmasi = JOptionPane.showConfirmDialog(dialog,
+                "Yakin ingin menghapus kategori \"" + nama + "\"?",
+                "Konfirmasi Hapus", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (konfirmasi != JOptionPane.YES_OPTION) return;
+
+            new SwingWorker<Void, Void>() {
+                @Override
+                protected Void doInBackground() throws Exception {
+                    kategoriRepo.delete(id);
+                    return null;
+                }
+                @Override
+                protected void done() {
+                    try {
+                        get();
+                        muatTabelKategori.run();
+                        onDataChanged.run();
+                        JOptionPane.showMessageDialog(dialog, "Kategori \"" + nama + "\" berhasil dihapus.");
+                    } catch (Exception ex) {
+                        JOptionPane.showMessageDialog(dialog,
+                            "Kategori \"" + nama + "\" tidak bisa dihapus karena masih dipakai oleh transaksi.\nHapus atau ubah transaksi terkait terlebih dahulu.",
+                            "Tidak Dapat Dihapus", JOptionPane.WARNING_MESSAGE);
+                    }
+                }
+            }.execute();
+        });
+
+        bottomPanel.add(btnHapus);
+        bottomPanel.add(btnTutup);
+
+        dialog.add(formPanel, BorderLayout.NORTH);
+        dialog.add(tableWrap, BorderLayout.CENTER);
+        dialog.add(bottomPanel, BorderLayout.SOUTH);
+        dialog.getRootPane().setDefaultButton(btnTambah);
+
+        muatTabelKategori.run();
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
     }
